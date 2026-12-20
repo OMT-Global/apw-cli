@@ -405,11 +405,7 @@ fn looks_secret_like_for_kind(value: &str, kind: DiagnosticStringKind) -> bool {
     }
 
     // Vendor-specific obvious prefixes.
-    if contains_vendor_token_prefix(trimmed) {
-        return true;
-    }
-
-    false
+    contains_vendor_token_prefix(trimmed)
 }
 
 fn contains_hard_secret_shape(value: &str) -> bool {
