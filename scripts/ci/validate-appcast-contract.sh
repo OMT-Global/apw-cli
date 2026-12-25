@@ -129,7 +129,36 @@ require_pattern "$RELEASE_WORKFLOW" "prepare-sparkle-appcast\\.sh" "release appc
 require_pattern "$RELEASE_WORKFLOW" "SPARKLE_GENERATE_APPCAST" "release appcast generator variable"
 require_pattern "$RELEASE_WORKFLOW" "APW_SPARKLE_PUBLIC_ED_KEY" "release Sparkle public key variable"
 require_pattern "$RELEASE_WORKFLOW" "APW_SPARKLE_PRIVATE_ED_KEY" "release Sparkle private key secret"
-require_pattern "$RELEASE_WORKFLOW" "sparkle-release" "Sparkle-capable Lume runner label"
+# Pin the reviewed installer, including checksum and code-signature checks.
+python3 - "$RELEASE_WORKFLOW" <<'PY'
+import hashlib
+import pathlib
+import re
+import sys
+
+workflow = pathlib.Path(sys.argv[1]).read_text()
+jobs = re.split(r"^  release:\s*$", workflow, flags=re.M)
+if len(jobs) != 2:
+    sys.exit("Expected one release job")
+workflow = re.split(r"^  [^ \n]", jobs[1], maxsplit=1, flags=re.M)[0]
+if re.findall(r"^    runs-on: (.+)$", workflow, re.M) != ["macos-15"]:
+    sys.exit("Expected the hosted macOS 15 release runner")
+steps = re.split(r"^      - ", workflow, flags=re.M)[1:]
+installers = [step for step in steps if "id: hosted_sparkle" in step]
+if len(installers) != 1:
+    sys.exit("Expected exactly one hosted Sparkle installer")
+installer = installers[0]
+name, _, body = installer.partition("\n")
+if name != "name: Install pinned Sparkle tools" or hashlib.sha256(body.encode()).hexdigest() != "929fdf8b1db73e48f54d807c3a0c0914cedfae557dfdcc259e259eecd44134cb":
+    sys.exit("Hosted Sparkle installation changed; review its integrity checks before repinning")
+for name in ("Validate tagged Sparkle release configuration", "Prepare signed Sparkle appcast"):
+    matches = [step for step in steps if step.startswith("name: " + name + "\n")]
+    if len(matches) != 1 or steps.index(matches[0]) <= steps.index(installer):
+        sys.exit(f"Expected {name} after Sparkle installation")
+    paths = re.findall(r"^          SPARKLE_GENERATE_APPCAST: (.+)$", matches[0], re.M)
+    if paths != ["${{ steps.hosted_sparkle.outputs.appcast }}"]:
+        sys.exit(f"{name} must use the hosted Sparkle generator")
+PY
 require_pattern "$RELEASE_WORKFLOW" "APW-Sparkle-Critical-Update-Version" "annotated-tag security update metadata"
 require_pattern "$RELEASE_WORKFLOW" "objecttype" "annotated critical-update tag validation"
 require_pattern "$RELEASE_WORKFLOW" "Critical Sparkle updates require annotated release tags" "annotated critical-update tag failure"
