@@ -21,7 +21,7 @@
       "source": "bootstrap"
     },
     "AGENTS.md": {
-      "sha256": "48c29a4abbfaecbd948bd63bdf4df364449fa2b7b9a2036a8a5b019475348ce2",
+      "sha256": "064dc52fcffd30700f3cdab3383ded0d49a390bfd52617940727e4a8e37d36ae",
       "source": "bootstrap"
     },
     "CLAUDE.md": {
@@ -49,7 +49,7 @@
       "source": "bootstrap"
     },
     "docs/bootstrap/onboarding.md": {
-      "sha256": "216d098985549b84b95f1c2b8aa39fb64cb523a6513484f3e78adfe9263632ef",
+      "sha256": "7b4d3fd7585c7617ad9ece008e0ecf3cab8630a69a3d86c1b670996b5c7ee80d",
       "source": "bootstrap"
     },
     "docs/bootstrap/security.md": {

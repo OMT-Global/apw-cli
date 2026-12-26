@@ -118,7 +118,7 @@ release.yml|publish-homebrew-tap
 EOF
 
   require_job_runner "$workflows/extended-validation.yml" "extended-checks" "$HOSTED_MAC_SELECTOR"
-  require_job_runner "$workflows/release.yml" "release" "$SIGNING_SELECTOR"
+  require_job_runner "$workflows/release.yml" "release" "$HOSTED_MAC_SELECTOR"
 
   require_literal "$workflows/issue-hygiene.yml" "actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4" "Issue Hygiene checkout pin changed."
   require_literal "$workflows/issue-hygiene.yml" "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4" "Issue Hygiene setup-node pin changed."
@@ -155,7 +155,7 @@ if [[ "$WORKFLOW_DIR" == "$ROOT_DIR/.github/workflows" ]]; then
   fi
 
   cp -R "$WORKFLOW_DIR" "$TMP_DIR/signing"
-  replace_first_literal "$TMP_DIR/signing/release.yml" "$SIGNING_SELECTOR" "$HOSTED_MAC_SELECTOR" "$TMP_DIR/signing/release.yml.tmp"
+  replace_first_literal "$TMP_DIR/signing/release.yml" "$HOSTED_MAC_SELECTOR" "$SIGNING_SELECTOR" "$TMP_DIR/signing/release.yml.tmp"
   mv "$TMP_DIR/signing/release.yml.tmp" "$TMP_DIR/signing/release.yml"
   if bash "$0" "$TMP_DIR/signing" >/dev/null 2>&1; then
     fail "Negative test accepted migration of the signed release selector."
