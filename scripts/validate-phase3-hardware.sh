@@ -147,8 +147,45 @@ trap 'rm -f "$entitlements_file"' EXIT
 codesign -d --entitlements :- "$APP_PATH" >"$entitlements_file" 2>/dev/null ||
   fail "failed to read APW.app entitlements"
 
-if ! grep -q "webcredentials:" "$entitlements_file"; then
-  fail "APW.app entitlements do not include a webcredentials associated domain"
+if ! /usr/bin/python3 - "$entitlements_file" "$TEST_URL" "$UNSUPPORTED_URL" <<'PY'
+import plistlib
+import sys
+from urllib.parse import urlsplit
+from xml.parsers.expat import ExpatError
+
+try:
+    url = sys.argv[2]
+    if any(ord(char) <= 32 or ord(char) == 127 for char in url):
+        raise ValueError("invalid URL whitespace")
+    parsed = urlsplit(url)
+    host = parsed.hostname
+    port = parsed.port  # Reject a malformed authority, even though ports are not domains.
+    if parsed.scheme != "https" or not host:
+        raise ValueError("missing HTTPS host")
+    with open(sys.argv[1], "rb") as source:
+        entitlements = plistlib.load(source)
+    domains = entitlements.get("com.apple.developer.associated-domains") if isinstance(entitlements, dict) else None
+    if not isinstance(domains, list) or not all(isinstance(item, str) for item in domains):
+        raise ValueError("invalid associated-domains array")
+    if "webcredentials:" + host not in domains:
+        raise ValueError("no exact webcredentials match")
+    negative = urlsplit(sys.argv[3])
+    other = (negative.hostname or "").lower().rstrip(".")
+    _ = negative.port
+    if negative.scheme != "https" or not other or negative.username is not None or any(ord(c) <= 32 or ord(c) == 127 for c in sys.argv[3]):
+        raise ValueError("invalid negative URL")
+    for item in domains:
+        service, _, name = item.lower().partition(":")
+        if service != "webcredentials":
+            continue
+        name = name.split("?", 1)[0].rstrip(".")
+        if other == name or (name.startswith("*.") and other.endswith(name[1:])):
+            raise ValueError("negative host covered by entitlement")
+except (OSError, ValueError, TypeError, OverflowError, ExpatError):
+    raise SystemExit(1)
+PY
+then
+  fail "APW.app entitlements must match --url exactly and exclude --unsupported-url for webcredentials"
 fi
 
 run_step "Install APW.app with matching CLI" \
