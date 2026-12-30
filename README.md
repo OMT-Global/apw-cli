@@ -17,9 +17,9 @@ password infrastructure on supported macOS versions.
 
 - `main` now tracks the `v2.0.0` native-only redesign line.
 - Rust in [`rust/`](rust/) remains the maintained CLI.
-- `native-app/` is the new primary runtime surface for the app-assisted broker.
+- [`native-app/`](native-app/) is the supported primary runtime surface for the app-assisted broker.
 - The historical Deno code is archived under [`legacy/deno/`](legacy/deno/) for parity audits and rollback reference only.
-- Legacy daemon/browser-helper code remains in-tree only to preserve the historical `v1.x` parity line during migration.
+- Legacy daemon/browser-helper code is archived under [`legacy/browser-bridge/`](legacy/browser-bridge/) and [`legacy/native-host/`](legacy/native-host/) as read-only `v1.x` parity references.
 - The command migration matrix is tracked in [`docs/NATIVE_MIGRATION.md`](docs/NATIVE_MIGRATION.md).
 
 Archive policy: [`docs/ARCHIVE_POLICY.md`](docs/ARCHIVE_POLICY.md)
@@ -205,9 +205,9 @@ Security and release validation guidance:
 ## Repository layout
 
 - [`rust/`](rust/): supported CLI, app-broker migration scaffolding, and packaging target
-- `native-app/`: v2 bootstrap macOS app bundle and local broker service
-- `native-host/`: legacy macOS companion host from the parity line
-- [`browser-bridge/`](browser-bridge/): legacy bridge retained only during migration
+- [`native-app/`](native-app/): supported v2 macOS app bundle and local broker service
+- [`legacy/native-host/`](legacy/native-host/): archived macOS companion host from the parity line (read-only)
+- [`legacy/browser-bridge/`](legacy/browser-bridge/): archived bridge reference (read-only, `ARCHIVED` tombstone)
 - [`legacy/deno/`](legacy/deno/): archived compatibility reference
 - [`packaging/homebrew/`](packaging/homebrew/): Homebrew formula and local install helpers
 - [`docs/`](docs/): installation, migration, archive, security, and breakout docs
